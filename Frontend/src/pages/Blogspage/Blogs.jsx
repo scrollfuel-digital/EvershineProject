@@ -178,7 +178,7 @@ export default function Blogs() {
     : loading;
 
   return (
-    <div className="bg-[#fdf8ef] border-t border-[#004060]/10 min-h-screen text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-20">
+    <div className="border-t border-[#004060]/10 min-h-screen text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-20">
       <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         {/* Breadcrumb Navigation - Clickable with equal top/bottom spacing */}
         <nav className="flex items-center gap-2.5 text-base sm:text-lg lg:text-[19px] text-slate-700 font-semibold flex-wrap py-5 sm:py-6">

@@ -71,7 +71,7 @@ export default function ProductCatalogue({ initialCategory = null }) {
   } = useCatalogProducts({ initialCategory });
 
   return (
-    <div className="min-h-screen bg-[#fdf8ef] text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-12 w-full px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-20">
+    <div className="min-h-screen text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-12 w-full px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-20">
       <div className="w-full">
         {/* Breadcrumb Navigation - Clickable, large font size, separated by > icon with equal top/bottom spacing */}
         <nav className="flex items-center gap-2.5 text-base sm:text-lg lg:text-[19px] text-slate-700 font-semibold flex-wrap py-5 sm:py-6">

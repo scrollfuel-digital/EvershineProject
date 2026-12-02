@@ -57,7 +57,7 @@ export default function CartPage() {
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-[70vh] flex items-center justify-center py-16 px-4 bg-[#fdf8ef]">
+      <main className="min-h-[70vh] flex items-center justify-center py-16 px-4">
         <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm">
           <div className="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4">
             <ShoppingBag className="w-8 h-8" />
@@ -78,7 +78,7 @@ export default function CartPage() {
   }
 
   return (
-    <main className="w-full px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-20 pt-[80px] sm:pt-[95px] md:pt-[110px] lg:pt-[130px] pb-16 font-sans bg-[#fdf8ef] min-h-screen">
+    <main className="w-full px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-20 pt-[80px] sm:pt-[95px] md:pt-[110px] lg:pt-[130px] pb-16 font-sans min-h-screen">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">

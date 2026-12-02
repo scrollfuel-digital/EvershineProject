@@ -69,32 +69,6 @@ export const ADMIN_NAV_CONFIG = [
     ],
   },
   {
-    id: "contacts",
-    label: "Contacts",
-    iconName: "Mail",
-    description: "Manage customer inquiries, project quote submissions, and contact channels.",
-    subItems: [
-      {
-        id: "inquiries",
-        label: "Contact Inquiries",
-        description: "Customer inquiries and quote requests submitted via website contact channels.",
-        apiReady: false,
-      },
-      {
-        id: "support",
-        label: "Support Requests",
-        description: "Helpline tickets, assistance queries, and technical consultation requests.",
-        apiReady: false,
-      },
-      {
-        id: "settings",
-        label: "Contact Details",
-        description: "Office location addresses, phone helpline numbers, email addresses, and support hours.",
-        apiReady: false,
-      },
-    ],
-  },
-  {
     id: "blogs",
     label: "Blogs",
     iconName: "BookOpen",

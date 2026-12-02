@@ -105,7 +105,6 @@ export default function RecentBlogs() {
     <section className="my-8 sm:my-12 mx-4 md:mx-[4vw]">
       <div
         className="relative rounded-2xl sm:rounded-3xl lg:rounded-[2.5rem] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 text-neutral-900 overflow-hidden border border-[#c4a574]/35"
-        style={{ backgroundColor: "#fdf8ef" }}
       >
         {/* Header: Recent blogs on left, See all on right */}
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#c4a574]/30">

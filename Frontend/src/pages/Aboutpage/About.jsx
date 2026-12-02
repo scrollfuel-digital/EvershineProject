@@ -78,7 +78,7 @@ const About = () => {
 
   return (
     <main
-      className="bg-[#fdf8ef] text-slate-900 font-body-md antialiased overflow-x-hidden selection:bg-amber-300 selection:text-slate-950"
+      className="text-slate-900 font-body-md antialiased overflow-x-hidden selection:bg-amber-300 selection:text-slate-950"
       itemScope
       itemType="https://schema.org/AboutPage"
     >
@@ -311,7 +311,7 @@ const About = () => {
       </section>
 
       {/* Why Commercial Buyers Partner With Us */}
-      <section className="py-16 sm:py-20 lg:py-24 bg-[#fdf8ef] border-t border-[#004060]/15">
+      <section className="py-16 sm:py-20 lg:py-24 border-t border-[#004060]/15">
         <div className="max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
           <ScrollReveal duration={2200} distance={60}>
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">

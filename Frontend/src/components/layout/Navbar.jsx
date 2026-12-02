@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from "re
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Headphones, User, LogOut, ShoppingBag } from "lucide-react";
-import evershineLogo from "../../assets/evershine png.png";
+import evershineLogo from "../../assets/logo-evsh.png";
 import {
     HiOutlineShoppingCart,
     HiOutlineSearch,
@@ -220,7 +220,7 @@ export default function Navbar() {
     const mainNavLinks = [
         { href: "/about", label: "About Us" },
         { href: "/products", label: "Products" },
-        // { href: "/blogs", label: "Blog" },
+        { href: "/blogs", label: "Blog" },
         { href: "/contact", label: "Contact & FAQs" },
     ];
 

@@ -25,7 +25,7 @@ export default function PolicyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fdf8ef] text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-20">
+    <div className="min-h-screen text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-20">
       <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         {/* Breadcrumb Navigation - Big font size, separated by > icon, all clickable */}
         <ScrollReveal direction="left" duration={1500} distance={20}>

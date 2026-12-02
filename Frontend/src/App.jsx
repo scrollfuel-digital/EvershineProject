@@ -1,4 +1,3 @@
-import "./App.css";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 
@@ -43,8 +42,6 @@ import CallButton from "./components/layout/CallButton";
 import Home from "./pages/Homepage/Home";
 import About from "./pages/Aboutpage/About";
 import Contact from "./pages/Contactpage/Contact";
-import Categories from "./pages/catergoriespage/Categories";
-import AllCategories from "./pages/catergoriespage/AllCategories";
 import Products from "./pages/Products";
 import ProductDetails from "./pages/productpage/ProductDetails";
 import Blogs from "./pages/Blogspage/Blogs";
@@ -68,7 +65,7 @@ function AppContent() {
   return (
     <>
       <ScrollToTop />
-      {!hideLayout && <Navbar />}
+      {!isAuth && <Navbar />}
 
       <Routes>
         {/* Admin Portal Routes (Restricted strictly to ROLE_ADMIN) */}
@@ -101,7 +98,6 @@ function AppContent() {
         <Route path="/blogs/:slug" element={<BlogDetails />} />
         <Route path="/blog/:slug" element={<BlogDetails />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/categories" element={<Categories />} />
         <Route path="/products" element={<Products />} />
         <Route path="/products/:slug" element={<ProductDetails />} />
         <Route path="/product/:slug" element={<ProductDetails />} />
@@ -124,8 +120,6 @@ function AppContent() {
         {/* Specialty Pages & Catch-All Fallback */}
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/cart" element={<CartPage />} />
-        <Route path="/all-categories" element={<AllCategories />} />
-        <Route path="/allcategories" element={<AllCategories />} />
         <Route path="*" element={<Products />} />
       </Routes>
 

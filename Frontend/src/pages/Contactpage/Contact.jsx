@@ -144,7 +144,7 @@ export default function Contact() {
   }, [selectedCategory]);
 
   return (
-    <div className="min-h-screen bg-[#fdf8ef] text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-20">
+    <div className="min-h-screen text-slate-800 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-20">
       <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
 
         {/* Breadcrumb Navigation - Consistent with Policy Page */}

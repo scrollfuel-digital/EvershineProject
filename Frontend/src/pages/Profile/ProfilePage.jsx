@@ -17,11 +17,11 @@ import {
   ShieldCheck,
   LogOut,
   Menu,
-  X,
   ShoppingBag,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import AppSidebar from "../../components/ui/AppSidebar";
 import { useAuth } from "../../hooks/useAuth";
 import { getUserInfo, getCachedUserInfo } from "../../services/authService";
 import {
@@ -215,39 +215,72 @@ export default function ProfilePage() {
     "w-full px-4 py-3 rounded-xl border border-slate-300 text-base text-neutral-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#c4a574] focus:border-transparent";
 
   return (
-    <main className="min-h-screen bg-[#fdf8ef] text-neutral-900 font-sans pt-[124px] sm:pt-[134px] lg:pt-[148px] pb-20 px-4 sm:px-6 lg:px-10 xl:px-16">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[350px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-        {/* LEFT SIDEBAR: Profile Icon + Name + Navigation */}
-        <aside className="w-full bg-[#efe4d2] rounded-2xl border border-[#c4a574]/35 p-4 sm:p-5 lg:p-6 space-y-4 lg:space-y-6">
-          <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-center lg:text-center lg:pb-5 lg:border-b lg:border-[#c4a574]/30">
-            <div className="flex items-center gap-3.5 lg:flex-col lg:gap-3 min-w-0">
-              <div className="w-12 h-12 lg:w-20 lg:h-20 rounded-full bg-neutral-900 text-white flex items-center justify-center shrink-0">
-                <User className="w-6 h-6 lg:w-10 lg:h-10" />
-              </div>
-              {loading ? (
-                <div className="h-6 w-32 rounded-lg bg-[#c4a574]/25 animate-pulse" />
-              ) : profile?.name ? (
-                <h2 className="text-lg sm:text-xl font-bold text-neutral-900 break-words truncate lg:whitespace-normal">
-                  {profile.name}
-                </h2>
-              ) : null}
+    <main className="min-h-screen text-neutral-900 font-sans pt-[124px] sm:pt-[134px] lg:pt-[148px] pb-20 px-4 sm:px-6 lg:px-10 xl:px-16">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)] gap-6 lg:gap-10 items-start">
+        {/* MOBILE ACCOUNT BAR */}
+        <div className="lg:hidden flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#004060] text-white border border-[#003860] shadow-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-white/15 text-[#FBBF24] flex items-center justify-center shrink-0">
+              <User className="w-5 h-5" />
             </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen((prev) => !prev)}
-              aria-expanded={mobileNavOpen}
-              aria-label={mobileNavOpen ? "Close profile menu" : "Open profile menu"}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/80 text-neutral-900 border border-[#c4a574]/40 hover:bg-white transition-colors cursor-pointer shrink-0"
-            >
-              {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#FBBF24]">
+                My Account
+              </p>
+              <h2 className="text-base font-bold text-white truncate">
+                {loading ? "Loading..." : profile?.name || user?.username || "Profile"}
+              </h2>
+            </div>
           </div>
 
-          <nav
-            className={`${mobileNavOpen ? "block pt-3 border-t border-[#c4a574]/30" : "hidden"} lg:block lg:pt-0 lg:border-t-0 space-y-1.5`}
-            aria-label="Profile navigation"
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open profile menu"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#FBBF24] text-sm font-semibold transition-colors cursor-pointer shrink-0"
           >
+            <Menu className="w-4 h-4" />
+            <span>Menu</span>
+          </button>
+        </div>
+
+        {/* SHARED APPSIDEBAR: Desktop Sticky + Mobile Drawer */}
+        <AppSidebar
+          isOpen={mobileNavOpen}
+          onClose={() => setMobileNavOpen(false)}
+          title={profile?.name || "My Account"}
+          icon={User}
+          desktopColSpan="lg:col-span-1"
+          stickyTopOffset={130}
+          customHeader={
+            <div className="pb-4 border-b border-white/15 flex flex-col items-center text-center gap-2.5 shrink-0">
+              <div className="w-16 h-16 rounded-full bg-white/15 text-[#FBBF24] flex items-center justify-center">
+                <User className="w-8 h-8" />
+              </div>
+              {loading ? (
+                <div className="h-5 w-32 rounded-lg bg-white/15 animate-pulse" />
+              ) : (
+                <h2 className="text-lg font-bold text-[#FBBF24] break-words">
+                  {profile?.name || user?.username || "My Account"}
+                </h2>
+              )}
+            </div>
+          }
+          footer={
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate("/", { replace: true });
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-base font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-500/20 transition-colors cursor-pointer text-left"
+            >
+              <LogOut className="w-5 h-5 shrink-0" />
+              <span>Logout</span>
+            </button>
+          }
+        >
+          <nav className="space-y-1" aria-label="Profile navigation">
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               if (item.type === "link") {
@@ -256,9 +289,9 @@ export default function ProfilePage() {
                     key={item.id}
                     to={item.to}
                     onClick={() => setMobileNavOpen(false)}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-neutral-900 hover:bg-white/75 hover:text-[#c4a574] transition-colors"
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-[15.5px] sm:text-base font-semibold text-white/80 hover:bg-white/5 hover:text-[#FBBF24] transition-all"
                   >
-                    <Icon className="w-5 h-5 text-[#c4a574] shrink-0" />
+                    <Icon className="w-5 h-5 text-white/70 shrink-0" />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -276,32 +309,23 @@ export default function ProfilePage() {
                     setStatusMessage(null);
                     setMobileNavOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-colors cursor-pointer text-left ${isActive
-                    ? "bg-white text-neutral-900 border border-[#c4a574]/50"
-                    : "text-neutral-900 hover:bg-white/75 hover:text-[#c4a574]"
-                    }`}
+                  className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-[15.5px] sm:text-base font-semibold transition-all cursor-pointer text-left ${
+                    isActive
+                      ? "bg-white/10 text-[#FBBF24] font-bold border-l-[3px] border-[#FBBF24]"
+                      : "text-white/80 hover:bg-white/5 hover:text-[#FBBF24]"
+                  }`}
                 >
-                  <Icon className="w-5 h-5 text-[#c4a574] shrink-0" />
+                  <Icon
+                    className={`w-5 h-5 shrink-0 ${
+                      isActive ? "text-[#FBBF24]" : "text-white/70"
+                    }`}
+                  />
                   <span>{item.label}</span>
                 </button>
               );
             })}
-
-            <div className="pt-2 mt-2 border-t border-[#c4a574]/30">
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  navigate("/", { replace: true });
-                }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer text-left"
-              >
-                <LogOut className="w-5 h-5 shrink-0" />
-                <span>Logout</span>
-              </button>
-            </div>
           </nav>
-        </aside>
+        </AppSidebar>
 
         {/* RIGHT CONTENT AREA */}
         <section className="min-w-0 space-y-6">

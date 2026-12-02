@@ -2,7 +2,7 @@
 // Independent, production-ready authentication wrapper maintaining Evershine website design language
 import React from "react";
 import { Link } from "react-router-dom";
-import footerLogo from "../../assets/evershine png.png";
+import footerLogo from "../../assets/logo-evsh.png";
 
 export default function AuthLayout({
   title,
@@ -11,7 +11,7 @@ export default function AuthLayout({
   footerLink,
 }) {
   return (
-    <div className="min-h-screen flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 bg-slate-50 select-none">
+    <div className="min-h-screen flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 select-none">
       <div className="w-full max-w-lg mx-auto">
         {/* Brand Header */}
         <div className="text-center mb-6 sm:mb-8">

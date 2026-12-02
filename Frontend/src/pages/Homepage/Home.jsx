@@ -10,10 +10,7 @@ import FromOurCustomers from "./Home/FromOurCustomers";
 
 const Home = () => {
   return (
-    <div
-      className="flex flex-col w-full overflow-x-clip min-h-screen"
-      style={{ backgroundColor: "#fffcf7ff" }}
-    >
+    <div className="flex flex-col w-full overflow-x-clip min-h-screen">
       {/* 1. Dynamic Dual-Column Hero with Synchronized Material Spotlight */}
       <Hero />
 

@@ -9,7 +9,7 @@ import {
   FaMapMarkerAlt,
   FaClock,
 } from "react-icons/fa";
-import footerLogo from "../../assets/evershine png.png";
+import footerLogo from "../../assets/logo-evsh.png";
 
 const socials = [
   {

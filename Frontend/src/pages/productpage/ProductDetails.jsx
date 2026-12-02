@@ -369,7 +369,7 @@ export default function ProductDetails() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#fdf8ef] pt-[85px] sm:pt-[100px] md:pt-[115px] lg:pt-[135px] pb-16 px-4 sm:px-6 lg:px-8 xl:px-12 font-sans">
+      <main className="min-h-screen pt-[85px] sm:pt-[100px] md:pt-[115px] lg:pt-[135px] pb-16 px-4 sm:px-6 lg:px-8 xl:px-12 font-sans">
         <div className="max-w-[1440px] mx-auto animate-pulse space-y-6">
           <div className="h-5 w-64 bg-slate-200 rounded" />
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px] gap-6 items-start">
@@ -397,7 +397,7 @@ export default function ProductDetails() {
 
   if (error || !product) {
     return (
-      <main className="min-h-screen bg-[#fdf8ef] pt-[85px] sm:pt-[100px] md:pt-[115px] lg:pt-[135px] pb-16 px-4 sm:px-6 lg:px-8 font-sans text-center">
+      <main className="min-h-screen pt-[85px] sm:pt-[100px] md:pt-[115px] lg:pt-[135px] pb-16 px-4 sm:px-6 lg:px-8 font-sans text-center">
         <div className="max-w-xl mx-auto py-16 bg-white border border-[#e5eaf2] rounded-xl shadow-xs p-8">
           <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
@@ -418,7 +418,7 @@ export default function ProductDetails() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fdf8ef] text-slate-900 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-16 px-4 sm:px-6 lg:px-8 xl:px-12">
+    <main className="min-h-screen text-slate-900 font-sans pt-[116px] sm:pt-[124px] md:pt-[116px] lg:pt-[128px] pb-16 px-4 sm:px-6 lg:px-8 xl:px-12">
       <div className="max-w-[1440px] mx-auto">
         {/* Breadcrumb Navigation - Clickable, large font size, separated by > icon with equal top/bottom spacing */}
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2.5 py-5 sm:py-6 text-base sm:text-lg lg:text-[19px] font-semibold text-slate-700">

@@ -44,10 +44,10 @@ export default function ProductAdminView() {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Product Admin Header & Tab Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#c4a574]/30">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 font-display tracking-tight flex items-center gap-2.5">
-            <Package className="w-6 h-6 text-[#004060]" />
+          <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 font-display tracking-tight flex items-center gap-2.5">
+            <Package className="w-6 h-6 text-[#c4a574]" />
             <span>Product Management</span>
           </h1>
         </div>
