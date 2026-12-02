@@ -1,29 +1,43 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import axios from "axios";
 import dataProccess, { processAdminData } from "./dataProccess.js";
+import { fetchWithCache, getCachedValue } from "../../../lib/cache";
 
 const AdminDashboardContext = createContext(null);
 
 const DASHBOARD_API_URL = "https://evershine-backend-1.onrender.com/api/admin-dashboard";
+const ADMIN_DASHBOARD_CACHE_KEY = "admin_dashboard";
 
 export function AdminDashboardProvider({ children }) {
-  const [data, setData] = useState(null);
-  const [adminMetrics, setAdminMetrics] = useState(null);
+  const [data, setData] = useState(() => getCachedValue(ADMIN_DASHBOARD_CACHE_KEY));
+  const [adminMetrics, setAdminMetrics] = useState(() => {
+    const cached = getCachedValue(ADMIN_DASHBOARD_CACHE_KEY);
+    return cached ? processAdminData(cached) : null;
+  });
   const [filterHierarchy, setFilterHierarchy] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const hasAttemptedRef = useRef(false);
 
   const fetchDashboardData = useCallback(async (force = false) => {
     setLoading(true);
     setError(null);
     try {
-      // Async fetch using axios in parallel with filter relations
-      const [dashResponse, filterResult] = await Promise.all([
-        axios.get(DASHBOARD_API_URL, { headers: { Accept: "application/json" } }),
+      // Async fetch with persistent TTL cache + deduplication in parallel with unified filter cache
+      const [rawData, filterResult] = await Promise.all([
+        fetchWithCache(
+          ADMIN_DASHBOARD_CACHE_KEY,
+          async () => {
+            const dashResponse = await axios.get(DASHBOARD_API_URL, {
+              headers: { Accept: "application/json" },
+            });
+            return dashResponse.data;
+          },
+          { force }
+        ),
         dataProccess(force),
       ]);
 
-      const rawData = dashResponse.data;
       const processedMetrics = processAdminData(rawData);
 
       setData(rawData);
@@ -38,12 +52,12 @@ export function AdminDashboardProvider({ children }) {
     }
   }, []);
 
-  // Fetch only once on initial mount
+  // Fetch once on initial mount (never auto-retry on error to prevent DB/API loops)
   useEffect(() => {
-    if (!data && !loading) {
-      fetchDashboardData(false);
-    }
-  }, [data, loading, fetchDashboardData]);
+    if (hasAttemptedRef.current) return;
+    hasAttemptedRef.current = true;
+    fetchDashboardData(false);
+  }, [fetchDashboardData]);
 
   const value = useMemo(
     () => ({

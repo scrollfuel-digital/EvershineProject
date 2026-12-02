@@ -75,11 +75,10 @@ export default function CategoryProductSection({ category, products = [], nameMa
           onClick={() => handleScroll("left")}
           disabled={!canScrollLeft}
           aria-label="Slide previous products"
-          className={`absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-slate-800 border border-slate-200 flex items-center justify-center transition-all duration-200 lg:hidden ${
-            canScrollLeft
-              ? "opacity-100 hover:bg-slate-50 cursor-pointer"
-              : "opacity-0 pointer-events-none"
-          }`}
+          className={`absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-slate-800 border border-slate-200 flex items-center justify-center transition-all duration-200 lg:hidden ${canScrollLeft
+            ? "opacity-100 hover:bg-slate-50 cursor-pointer"
+            : "opacity-0 pointer-events-none"
+            }`}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -90,11 +89,10 @@ export default function CategoryProductSection({ category, products = [], nameMa
           onClick={() => handleScroll("right")}
           disabled={!canScrollRight}
           aria-label="Slide next products"
-          className={`absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-slate-800 border border-slate-200 flex items-center justify-center transition-all duration-200 lg:hidden ${
-            canScrollRight
-              ? "opacity-100 hover:bg-slate-50 cursor-pointer"
-              : "opacity-0 pointer-events-none"
-          }`}
+          className={`absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-slate-800 border border-slate-200 flex items-center justify-center transition-all duration-200 lg:hidden ${canScrollRight
+            ? "opacity-100 hover:bg-slate-50 cursor-pointer"
+            : "opacity-0 pointer-events-none"
+            }`}
         >
           <ChevronRight className="w-4 h-4" />
         </button>

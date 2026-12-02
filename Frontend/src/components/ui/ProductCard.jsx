@@ -69,18 +69,22 @@ export default function ProductCard({
       : null;
 
   const handlePurchase = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+    if (isUnavailable && !resolvedIsAdmin) {
+      e.preventDefault();
+      return;
+    }
 
-    if (isUnavailable && !resolvedIsAdmin) return;
-
-    if (onPurchase) onPurchase(product);
-    else if (onClick) onClick(product);
+    if (onPurchase || onClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (onPurchase) onPurchase(product);
+      else onClick(product);
+    }
   };
 
   const content = (
     <article
-      className={`group relative flex h-[380px] sm:h-[415px] lg:h-[425px] w-full max-w-[340px] sm:max-w-[310px] lg:max-w-[320px] mx-auto flex-col overflow-hidden rounded-xl sm:rounded-2xl bg-white text-neutral-800 transition-all duration-200 border border-[#004060]/15 ${className}`}
+      className={`group relative flex h-[380px] sm:h-[415px] lg:h-[425px] w-full max-w-[340px] sm:max-w-[310px] lg:max-w-[320px] mx-auto flex-col overflow-hidden rounded-xl sm:rounded-2xl bg-[#fffcf7] text-neutral-800 transition-all duration-200 border border-[#e9ddcc] ${className}`}
       onClick={(e) => {
         if (isUnavailable && !resolvedIsAdmin) {
           e.preventDefault();
@@ -91,7 +95,7 @@ export default function ProductCard({
       }}
     >
       {/* IMAGE SECTION */}
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-slate-50/50">
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-[#ffffff]">
         {image && !imgError ? (
           <img
             src={image}
@@ -126,7 +130,7 @@ export default function ProductCard({
       </div>
 
       {/* PRODUCT DETAILS */}
-      <div className="relative z-10 flex shrink-0 flex-col gap-2 sm:gap-2.5 bg-white p-3 sm:p-3.5 border-t border-slate-100/90">
+      <div className="relative z-10 flex shrink-0 flex-col gap-2 sm:gap-2.5 bg-[#fffcf7] p-3 sm:p-3.5 border-t border-slate-100/90">
         {/* PRODUCT NAME - FIXED 2-LINE HEIGHT TO PREVENT UNEVEN ALIGNMENT */}
         <h3
           className="h-9 sm:h-10 line-clamp-2 text-[13px] sm:text-[14.5px] font-bold leading-snug text-neutral-900 group-hover:text-[#004060] transition-colors"

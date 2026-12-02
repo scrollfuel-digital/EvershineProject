@@ -90,7 +90,7 @@ export default function ProductDetails() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let isMounted = true;
 
     async function loadProduct() {
       if (!slug) return;
@@ -105,7 +105,8 @@ export default function ProductDetails() {
       setCurrentPropertyHeading("");
 
       try {
-        const data = await fetchProductBySlug(slug, controller.signal);
+        const data = await fetchProductBySlug(slug);
+        if (!isMounted) return;
         setProduct(data);
         if (data) {
           const mainImg =
@@ -121,11 +122,11 @@ export default function ProductDetails() {
           setCustomMode(initialCustomMode);
         }
       } catch (err) {
-        if (!controller.signal.aborted) {
+        if (isMounted) {
           setError(err.message || "Unable to load product. Please try again.");
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (isMounted) {
           setLoading(false);
         }
       }
@@ -133,7 +134,9 @@ export default function ProductDetails() {
 
     loadProduct();
 
-    return () => controller.abort();
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   // Extract real technical attributes from API

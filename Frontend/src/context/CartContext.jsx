@@ -18,6 +18,7 @@ import {
   MAX_CART_ITEMS,
 } from "../services/cartService";
 import { getUserInfo } from "../services/authService";
+import { createOrder } from "../services/orderService";
 import { useAuth } from "../hooks/useAuth";
 
 const CartContext = createContext(null);
@@ -35,9 +36,12 @@ export function CartProvider({ children }) {
   // Track in-progress item updates and deletions to prevent duplicate requests
   const [updatingItemIds, setUpdatingItemIds] = useState(new Set());
   const [deletingItemIds, setDeletingItemIds] = useState(new Set());
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null);
 
   // Track whether cart products have already been fetched to avoid repeated API calls on click
   const hasFetchedRef = useRef(false);
+  const pendingCartPromiseRef = useRef(null);
   const cartItemsRef = useRef(cartItems);
 
   useEffect(() => {
@@ -111,20 +115,29 @@ export function CartProvider({ children }) {
         return cartItemsRef.current;
       }
 
+      if (force !== true && pendingCartPromiseRef.current) {
+        return pendingCartPromiseRef.current;
+      }
+
       setLoading(true);
       setError(null);
-      try {
-        const items = await fetchCartApi();
-        hasFetchedRef.current = true;
-        syncCartState(items);
-        return items;
-      } catch (err) {
-        const message = parseCartError(err, "Failed to load your cart.");
-        setError(message);
-        return [];
-      } finally {
-        setLoading(false);
-      }
+      const promise = (async () => {
+        try {
+          const items = await fetchCartApi();
+          hasFetchedRef.current = true;
+          syncCartState(items);
+          return items;
+        } catch (err) {
+          const message = parseCartError(err, "Failed to load your cart.");
+          setError(message);
+          return [];
+        } finally {
+          pendingCartPromiseRef.current = null;
+          setLoading(false);
+        }
+      })();
+      pendingCartPromiseRef.current = promise;
+      return promise;
     },
     [isAuthenticated, isAdmin, syncCartState]
   );
@@ -134,22 +147,7 @@ export function CartProvider({ children }) {
     let isMounted = true;
 
     if (isAuthenticated && !isAdmin) {
-      fetchCartApi()
-        .then((items) => {
-          if (isMounted) {
-            hasFetchedRef.current = true;
-            syncCartState(items);
-            setError(null);
-          }
-        })
-        .catch((err) => {
-          if (isMounted) {
-            setError(parseCartError(err, "Failed to load your cart."));
-          }
-        })
-        .finally(() => {
-          if (isMounted) setLoading(false);
-        });
+      fetchCartItems(false);
 
       getUserInfo()
         .then((info) => {
@@ -171,7 +169,7 @@ export function CartProvider({ children }) {
     return () => {
       isMounted = false;
     };
-  }, [isAuthenticated, isAdmin, user?.username, syncCartState]);
+  }, [isAuthenticated, isAdmin, user?.username, syncCartState, fetchCartItems]);
 
   /**
    * Add a product to the cart (POST /api/cart)
@@ -502,6 +500,46 @@ export function CartProvider({ children }) {
     return true;
   }, [cartItems, selectedItemIds, userName, user?.username]);
 
+  const clearLastOrder = useCallback(() => {
+    setLastOrder(null);
+  }, []);
+
+  /**
+   * Place an order for selected cart items (POST /api/orders).
+   * Removes ordered items from UI state without re-fetching GET /api/cart.
+   */
+  const placeOrder = useCallback(async () => {
+    if (!isAuthenticated || isAdmin || placingOrder) return null;
+
+    const selectedItems = cartItems.filter((item) => selectedItemIds.has(item.id));
+    if (selectedItems.length === 0) return null;
+
+    setPlacingOrder(true);
+    setError(null);
+    try {
+      const orderResponse = await createOrder(selectedItems);
+      const orderedCartIds = new Set(selectedItems.map((item) => item.id));
+
+      setCartItems((prev) => prev.filter((item) => !orderedCartIds.has(item.id)));
+      setSelectedItemIds((prev) => {
+        const next = new Set();
+        prev.forEach((id) => {
+          if (!orderedCartIds.has(id)) next.add(id);
+        });
+        return next;
+      });
+      setLastOrder(orderResponse);
+      showToast("Order placed successfully.");
+      return orderResponse;
+    } catch (err) {
+      const message = parseCartError(err, "Failed to place order. Please try again.");
+      setError(message);
+      return null;
+    } finally {
+      setPlacingOrder(false);
+    }
+  }, [isAuthenticated, isAdmin, placingOrder, cartItems, selectedItemIds, showToast]);
+
   const value = useMemo(
     () => ({
       cartItems,
@@ -524,6 +562,10 @@ export function CartProvider({ children }) {
       selectAll,
       deselectAll,
       sendWhatsAppEnquiry,
+      placingOrder,
+      lastOrder,
+      placeOrder,
+      clearLastOrder,
       toastMessage,
       showToast,
       dismissToast,
@@ -549,6 +591,10 @@ export function CartProvider({ children }) {
       selectAll,
       deselectAll,
       sendWhatsAppEnquiry,
+      placingOrder,
+      lastOrder,
+      placeOrder,
+      clearLastOrder,
       toastMessage,
       showToast,
       dismissToast,

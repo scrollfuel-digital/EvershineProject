@@ -1,6 +1,13 @@
 // src/services/blogService.js
 import axios from "axios";
 import { API_BASE_URL } from "./authService";
+import {
+  fetchWithCache,
+  getCachedValue,
+  invalidateCachedPrefix,
+  invalidateCachedValue,
+  setCachedValue,
+} from "../lib/cache";
 
 const BLOGS_BASE_URL = `${API_BASE_URL}/api/blogs`;
 
@@ -13,29 +20,36 @@ export function formatBlogDate(dateStr) {
   });
 }
 
-// In-memory cache to avoid redundant API calls across tab/route switches
-const pagesCache = new Map(); // key: `${pageNo}_${size}` -> paginated response
-const slugCache = new Map(); // key: slug -> full blog detail ({ id, title, slug, content, keywords, imageUrl, createdAt })
-const searchCache = new Map(); // key: trimmed lowercase keyword -> array of matching blogs
+function pageKey(pageNo = 0, size = 6, sortBy = "createdAt", sortDir = "desc") {
+  return `blogs_page_${pageNo}_${size}_${sortBy}_${sortDir}`;
+}
+
+function slugKey(slug) {
+  return `blogs_slug_${slug}`;
+}
+
+function searchKey(keyword = "") {
+  return `blogs_search_${keyword.trim().toLowerCase()}`;
+}
 
 export function getCachedBlogsPage(pageNo = 0, size = 6, sortBy = "createdAt", sortDir = "desc") {
-  return pagesCache.get(`${pageNo}_${size}_${sortBy}_${sortDir}`) || null;
+  return getCachedValue(pageKey(pageNo, size, sortBy, sortDir));
 }
 
 export function getCachedBlogBySlug(slug) {
-  return slug ? slugCache.get(slug) || null : null;
+  return slug ? getCachedValue(slugKey(slug)) : null;
 }
 
 export function getCachedBlogSearch(keyword = "") {
-  const key = keyword.trim().toLowerCase();
-  return key ? searchCache.get(key) || null : null;
+  const trimmed = keyword.trim();
+  return trimmed ? getCachedValue(searchKey(trimmed)) : null;
 }
 
 export function invalidateBlogsCache(slug = null) {
-  pagesCache.clear();
-  searchCache.clear();
+  invalidateCachedPrefix("blogs_page_");
+  invalidateCachedPrefix("blogs_search_");
   if (slug) {
-    slugCache.delete(slug);
+    invalidateCachedValue(slugKey(slug));
   }
 }
 
@@ -49,30 +63,29 @@ export async function fetchBlogsPage({
   sortDir = "desc",
   force = false,
 } = {}) {
-  const cacheKey = `${pageNo}_${size}_${sortBy}_${sortDir}`;
-  if (!force && pagesCache.has(cacheKey)) {
-    return pagesCache.get(cacheKey);
-  }
+  const cacheKey = pageKey(pageNo, size, sortBy, sortDir);
+  return fetchWithCache(
+    cacheKey,
+    async () => {
+      const { data } = await axios.get(BLOGS_BASE_URL, {
+        params: { pageNo, size, sortBy, sortDir },
+        headers: { accept: "*/*" },
+      });
 
-  const { data } = await axios.get(BLOGS_BASE_URL, {
-    params: { pageNo, size, sortBy, sortDir },
-    headers: { accept: "*/*" },
-  });
-
-  const normalized = {
-    content: Array.isArray(data?.content) ? data.content : [],
-    page: data?.page ?? pageNo,
-    size: data?.size ?? size,
-    totalElements: data?.totalElements ?? (Array.isArray(data?.content) ? data.content.length : 0),
-    totalPages: Math.max(1, data?.totalPages ?? 1),
-    first: Boolean(data?.first),
-    last: Boolean(data?.last),
-    hasNext: Boolean(data?.hasNext),
-    hasPrevious: Boolean(data?.hasPrevious),
-  };
-
-  pagesCache.set(cacheKey, normalized);
-  return normalized;
+      return {
+        content: Array.isArray(data?.content) ? data.content : [],
+        page: data?.page ?? pageNo,
+        size: data?.size ?? size,
+        totalElements: data?.totalElements ?? (Array.isArray(data?.content) ? data.content.length : 0),
+        totalPages: Math.max(1, data?.totalPages ?? 1),
+        first: Boolean(data?.first),
+        last: Boolean(data?.last),
+        hasNext: Boolean(data?.hasNext),
+        hasPrevious: Boolean(data?.hasPrevious),
+      };
+    },
+    { force }
+  );
 }
 
 /**
@@ -80,19 +93,19 @@ export async function fetchBlogsPage({
  */
 export async function fetchBlogBySlug(slug, force = false) {
   if (!slug) throw new Error("Blog slug is required.");
-  if (!force && slugCache.has(slug)) {
-    return slugCache.get(slug);
-  }
+  const data = await fetchWithCache(
+    slugKey(slug),
+    async () => {
+      const res = await axios.get(`${BLOGS_BASE_URL}/${encodeURIComponent(slug)}`, {
+        headers: { accept: "*/*" },
+      });
+      return res.data;
+    },
+    { force }
+  );
 
-  const { data } = await axios.get(`${BLOGS_BASE_URL}/${encodeURIComponent(slug)}`, {
-    headers: { accept: "*/*" },
-  });
-
-  if (data) {
-    slugCache.set(slug, data);
-    if (data.slug && data.slug !== slug) {
-      slugCache.set(data.slug, data);
-    }
+  if (data?.slug && data.slug !== slug) {
+    setCachedValue(slugKey(data.slug), data);
   }
   return data;
 }
@@ -103,20 +116,17 @@ export async function fetchBlogBySlug(slug, force = false) {
 export async function searchBlogsByKeyword(keyword = "", force = false) {
   const trimmed = keyword.trim();
   if (!trimmed) return [];
-  const cacheKey = trimmed.toLowerCase();
-
-  if (!force && searchCache.has(cacheKey)) {
-    return searchCache.get(cacheKey);
-  }
-
-  const { data } = await axios.get(`${BLOGS_BASE_URL}/search`, {
-    params: { keyword: trimmed },
-    headers: { accept: "*/*" },
-  });
-
-  const results = Array.isArray(data) ? data : [];
-  searchCache.set(cacheKey, results);
-  return results;
+  return fetchWithCache(
+    searchKey(trimmed),
+    async () => {
+      const { data } = await axios.get(`${BLOGS_BASE_URL}/search`, {
+        params: { keyword: trimmed },
+        headers: { accept: "*/*" },
+      });
+      return Array.isArray(data) ? data : [];
+    },
+    { force }
+  );
 }
 
 /**
@@ -128,7 +138,7 @@ export async function createBlog(payload) {
   });
   invalidateBlogsCache();
   if (data?.slug) {
-    slugCache.set(data.slug, data);
+    setCachedValue(slugKey(data.slug), data);
   }
   return data;
 }
@@ -142,7 +152,7 @@ export async function updateBlog(id, payload, oldSlug = null) {
   });
   invalidateBlogsCache(oldSlug);
   if (data?.slug) {
-    slugCache.set(data.slug, data);
+    setCachedValue(slugKey(data.slug), data);
   }
   return data;
 }

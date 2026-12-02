@@ -244,7 +244,7 @@ export default function FromOurCustomers() {
   }, []);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#fdf8ef] select-none" style={{ height: 600 }}>
+    <section className="relative w-full overflow-hidden select-none" style={{ height: 600 }}>
       {testimonialsList.map((testimonial, index) => {
         const position = testimonialsList.length % 2
           ? index - (testimonialsList.length + 1) / 2

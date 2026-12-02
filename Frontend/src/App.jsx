@@ -50,6 +50,7 @@ import ProductDetails from "./pages/productpage/ProductDetails";
 import Blogs from "./pages/Blogspage/Blogs";
 import BlogDetails from "./pages/Blogspage/BlogDetails";
 import PolicyPage from "./pages/Policypage/PolicyPage";
+import ProfilePage from "./pages/Profile/ProfilePage";
 
 function AppContent() {
   const { pathname } = useLocation();
@@ -121,6 +122,7 @@ function AppContent() {
         <Route path="/allproduct/:category/:slug" element={<Products />} />
 
         {/* Specialty Pages & Catch-All Fallback */}
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/all-categories" element={<AllCategories />} />
         <Route path="/allcategories" element={<AllCategories />} />

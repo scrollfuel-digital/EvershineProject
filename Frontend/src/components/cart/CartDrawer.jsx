@@ -13,8 +13,10 @@ import {
   Send,
   ShoppingBag,
   Info,
+  CheckCircle2,
 } from "lucide-react";
 import { useCart } from "../../hooks/useCart";
+import { formatOrderDate } from "../../services/orderService";
 
 export default function CartDrawer() {
   const {
@@ -35,6 +37,10 @@ export default function CartDrawer() {
     selectAll,
     deselectAll,
     sendWhatsAppEnquiry,
+    placingOrder,
+    lastOrder,
+    placeOrder,
+    clearLastOrder,
     maxLimit,
   } = useCart();
 
@@ -110,6 +116,38 @@ export default function CartDrawer() {
 
           {/* Cart Items List */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            {lastOrder && (
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2 text-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 font-bold text-emerald-800 text-base">
+                    <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
+                    <span>Order Placed Successfully</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearLastOrder}
+                    className="text-emerald-700 hover:text-emerald-900 p-1 cursor-pointer"
+                    aria-label="Dismiss order confirmation"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="space-y-1 text-sm text-emerald-900">
+                  <p><span className="font-semibold">Order ID:</span> <span className="font-mono break-all">{lastOrder.orderId}</span></p>
+                  <p><span className="font-semibold">Customer:</span> {lastOrder.customerName} ({lastOrder.phone})</p>
+                  <p><span className="font-semibold">Items:</span> {Array.isArray(lastOrder.productIds) ? lastOrder.productIds.length : 1} product(s)</p>
+                  <p><span className="font-semibold">Placed At:</span> {formatOrderDate(lastOrder.createdAt)}</p>
+                </div>
+                <Link
+                  to="/profile?tab=orders"
+                  onClick={closeCart}
+                  className="inline-flex items-center font-semibold text-emerald-800 hover:underline pt-1"
+                >
+                  View My Orders →
+                </Link>
+              </div>
+            )}
+
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -353,24 +391,48 @@ export default function CartDrawer() {
 
           {/* Footer Actions */}
           {cartItems.length > 0 && (
-            <div className="p-4 sm:p-5 border-t border-slate-200 bg-white shrink-0 space-y-3">
-              {/* WhatsApp Enquiry Button */}
+            <div className="p-4 sm:p-5 border-t border-slate-200 bg-white shrink-0 space-y-2.5">
+              {/* Place Order (POST /api/orders) */}
+              <button
+                type="button"
+                onClick={placeOrder}
+                disabled={selectedCount === 0 || placingOrder}
+                className="w-full py-3 px-4 bg-[#004060] hover:bg-[#002f47] disabled:bg-slate-200 text-white disabled:text-slate-400 font-semibold text-sm sm:text-base rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed active:scale-[0.99]"
+              >
+                {placingOrder ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Placing Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>
+                      {selectedCount === 0
+                        ? "Select products to order"
+                        : `Place Order (${selectedCount} product${selectedCount > 1 ? "s" : ""})`}
+                    </span>
+                  </>
+                )}
+              </button>
+
+              {/* Manual WhatsApp Enquiry Button */}
               <button
                 type="button"
                 onClick={sendWhatsAppEnquiry}
                 disabled={selectedCount === 0}
-                className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white disabled:text-slate-400 font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed active:scale-[0.99]"
+                className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white disabled:text-slate-400 font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed active:scale-[0.99]"
               >
                 <Send className="w-4 h-4" />
                 <span>
                   {selectedCount === 0
-                    ? "Select products to enquire"
+                    ? "Select products for WhatsApp"
                     : `Enquire on WhatsApp (${selectedCount} product${selectedCount > 1 ? "s" : ""})`}
                 </span>
               </button>
 
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Direct inquiry to: +91 7774078785</span>
+              <div className="flex items-center justify-between text-xs sm:text-sm text-slate-500">
+                <span>Direct inquiry: +91 7774078785</span>
                 <Link
                   to="/products"
                   onClick={closeCart}

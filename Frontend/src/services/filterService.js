@@ -2,6 +2,7 @@
 // Centralized service for fetching, caching, and querying Evershine filter & category hierarchy data.
 import axios from "axios";
 import { invalidateDataProcessCache } from "./dataProccess";
+import { fetchWithCache, invalidateCachedValue } from "../lib/cache";
 
 export const FILTERS_API_URL = "https://evershine-backend-1.onrender.com/api/filters";
 
@@ -19,6 +20,8 @@ export const FILTER_RESOURCE_ENDPOINTS = {
   "sub-grade": "https://evershine-backend-1.onrender.com/api/sub-grades",
   "sub-grades": "https://evershine-backend-1.onrender.com/api/sub-grades",
 };
+
+export const FILTERS_CACHE_KEY = "filters_raw";
 
 // In-memory cache to guarantee single-request reuse across Admin and Public website
 let cachedFiltersData = null;
@@ -84,9 +87,29 @@ export function normalizeFiltersResponse(raw) {
   };
 }
 
+export async function fetchRawFilters(forceRefresh = false) {
+  return fetchWithCache(
+    FILTERS_CACHE_KEY,
+    async () => {
+      const response = await fetch(FILTERS_API_URL, {
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch filters (HTTP ${response.status})`);
+      }
+
+      return response.json();
+    },
+    { force: forceRefresh }
+  );
+}
+
 /**
- * Fetch filter specifications once and cache in memory.
- * @param {boolean} forceRefresh - If true, bypasses in-memory cache and re-fetches.
+ * Fetch filter specifications once and cache in memory + sessionStorage.
+ * @param {boolean} forceRefresh - If true, bypasses cache and re-fetches.
  * @returns {Promise<object>} Normalized filter structure.
  */
 export async function fetchFilters(forceRefresh = false) {
@@ -100,17 +123,7 @@ export async function fetchFilters(forceRefresh = false) {
 
   pendingFetchPromise = (async () => {
     try {
-      const response = await fetch(FILTERS_API_URL, {
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch filters (HTTP ${response.status})`);
-      }
-
-      const json = await response.json();
+      const json = await fetchRawFilters(forceRefresh);
       cachedFiltersData = normalizeFiltersResponse(json);
       return cachedFiltersData;
     } finally {
@@ -230,6 +243,7 @@ export const filterSelectors = {
 export function invalidateFilterCache() {
   cachedFiltersData = null;
   pendingFetchPromise = null;
+  invalidateCachedValue(FILTERS_CACHE_KEY);
   invalidateDataProcessCache();
 }
 

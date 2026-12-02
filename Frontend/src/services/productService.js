@@ -1,16 +1,28 @@
 // src/services/productService.js
 // Centralized service for fetching, creating, and managing products via the backend API.
 import axios from "axios";
+import {
+  fetchWithCache,
+  getCachedValue,
+  invalidateCachedPrefix,
+  invalidateCachedValue,
+} from "../lib/cache";
 
 export const PRODUCTS_API_URL = "https://evershine-backend-1.onrender.com/api/products";
 export const LIGHT_PRODUCTS_API_URL = "https://evershine-backend-1.onrender.com/api/products/all-light-products";
 export const ACTIVE_PRODUCTS_API_URL = "https://evershine-backend-1.onrender.com/api/products/status/active";
 
-let cachedProducts = null;
-let cachedLightProducts = null;
-let cachedActiveProducts = null;
-let pendingProductsPromise = null;
-let pendingActiveProductsPromise = null;
+const ACTIVE_PRODUCTS_KEY = "products_active";
+const LIGHT_PRODUCTS_KEY = "products_light";
+const ALL_PRODUCTS_KEY = "products_all";
+
+function invalidateAllProductCaches() {
+  invalidateCachedValue(ACTIVE_PRODUCTS_KEY);
+  invalidateCachedValue(LIGHT_PRODUCTS_KEY);
+  invalidateCachedValue(ALL_PRODUCTS_KEY);
+  invalidateCachedPrefix("product_id_");
+  invalidateCachedPrefix("product_slug_");
+}
 
 /**
  * Fetch all active products for the public product catalogue.
@@ -19,26 +31,22 @@ let pendingActiveProductsPromise = null;
  * @returns {Promise<Array>}
  */
 export async function fetchActiveProducts(forceRefresh = false) {
-  if (!forceRefresh && cachedActiveProducts) return cachedActiveProducts;
-  if (!forceRefresh && pendingActiveProductsPromise) return pendingActiveProductsPromise;
-
-  pendingActiveProductsPromise = (async () => {
-    try {
-      const response = await axios.get(ACTIVE_PRODUCTS_API_URL, {
-        headers: { Accept: "application/json" },
-        timeout: 10000,
-      });
-      cachedActiveProducts = Array.isArray(response.data) ? response.data : [];
-      return cachedActiveProducts;
-    } catch (err) {
-      console.warn("Active products API error:", err.message);
-      return cachedActiveProducts || [];
-    } finally {
-      pendingActiveProductsPromise = null;
-    }
-  })();
-
-  return pendingActiveProductsPromise;
+  try {
+    return await fetchWithCache(
+      ACTIVE_PRODUCTS_KEY,
+      async () => {
+        const response = await axios.get(ACTIVE_PRODUCTS_API_URL, {
+          headers: { Accept: "application/json" },
+          timeout: 10000,
+        });
+        return Array.isArray(response.data) ? response.data : [];
+      },
+      { force: forceRefresh }
+    );
+  } catch (err) {
+    console.warn("Active products API error:", err.message);
+    return getCachedValue(ACTIVE_PRODUCTS_KEY) || [];
+  }
 }
 
 /**
@@ -47,64 +55,64 @@ export async function fetchActiveProducts(forceRefresh = false) {
  * @returns {Promise<Array>}
  */
 export async function fetchLightProducts(forceRefresh = false) {
-  if (!forceRefresh && cachedLightProducts) return cachedLightProducts;
   try {
-    const response = await axios.get(LIGHT_PRODUCTS_API_URL, {
-      headers: { Accept: "application/json" },
-    });
-    cachedLightProducts = Array.isArray(response.data) ? response.data : [];
-    return cachedLightProducts;
+    return await fetchWithCache(
+      LIGHT_PRODUCTS_KEY,
+      async () => {
+        const response = await axios.get(LIGHT_PRODUCTS_API_URL, {
+          headers: { Accept: "application/json" },
+        });
+        return Array.isArray(response.data) ? response.data : [];
+      },
+      { force: forceRefresh }
+    );
   } catch (err) {
     console.warn("Light products API error:", err.message);
-    return cachedLightProducts || [];
+    return getCachedValue(LIGHT_PRODUCTS_KEY) || [];
   }
 }
 
 /**
- * Fetch products from the backend API with memory caching.
+ * Fetch products from the backend API with persistent TTL caching.
  * @param {boolean} forceRefresh - If true, re-fetches from backend.
  * @returns {Promise<Array>} List of products.
  */
 export async function fetchProducts(forceRefresh = false) {
-  if (!forceRefresh && cachedProducts) {
-    return cachedProducts;
+  try {
+    return await fetchWithCache(
+      ALL_PRODUCTS_KEY,
+      async () => {
+        const response = await axios.get(PRODUCTS_API_URL, {
+          headers: { Accept: "application/json" },
+        });
+        return Array.isArray(response.data) ? response.data : [];
+      },
+      { force: forceRefresh }
+    );
+  } catch (err) {
+    console.warn("Products API fetch error:", err.message);
+    return getCachedValue(ALL_PRODUCTS_KEY) || [];
   }
-
-  if (!forceRefresh && pendingProductsPromise) {
-    return pendingProductsPromise;
-  }
-
-  pendingProductsPromise = (async () => {
-    try {
-      const response = await axios.get(PRODUCTS_API_URL, {
-        headers: { Accept: "application/json" },
-      });
-
-      const data = response.data;
-      cachedProducts = Array.isArray(data) ? data : [];
-      return cachedProducts;
-    } catch (err) {
-      console.warn("Products API fetch error:", err.message);
-      cachedProducts = [];
-      return cachedProducts;
-    } finally {
-      pendingProductsPromise = null;
-    }
-  })();
-
-  return pendingProductsPromise;
 }
 
 /**
- * Fetch a single product by ID.
+ * Fetch a single product by ID (cached).
  * @param {string} id - Product UUID.
+ * @param {boolean} [forceRefresh=false]
  * @returns {Promise<Object>}
  */
-export async function getProductById(id) {
-  const response = await axios.get(`${PRODUCTS_API_URL}/${id}`, {
-    headers: { Accept: "application/json" },
-  });
-  return response.data;
+export async function getProductById(id, forceRefresh = false) {
+  if (!id) throw new Error("Product ID is required.");
+  return fetchWithCache(
+    `product_id_${id}`,
+    async () => {
+      const response = await axios.get(`${PRODUCTS_API_URL}/${id}`, {
+        headers: { Accept: "application/json" },
+      });
+      return response.data;
+    },
+    { force: forceRefresh }
+  );
 }
 
 /**
@@ -120,9 +128,7 @@ export async function createProduct(productDto) {
     },
   });
 
-  // Invalidate cache so newly created products are fetched on next view
-  cachedProducts = null;
-  cachedLightProducts = null;
+  invalidateAllProductCaches();
   return response.data;
 }
 
@@ -141,38 +147,40 @@ export async function updateProduct(id, productDto) {
     },
   });
 
-  // Invalidate cache so updated products are fetched fresh
-  cachedProducts = null;
-  cachedLightProducts = null;
+  invalidateAllProductCaches();
   return response.data;
 }
 
 /**
- * Fetch a single product by slug from the backend API.
+ * Fetch a single product by slug from the backend API (cached).
  * GET https://evershine-backend-1.onrender.com/api/products/slug/{slug}
  * @param {string} slug - Product slug.
  * @param {AbortSignal} [signal] - Optional abort signal.
  * @returns {Promise<Object>}
  */
-export async function fetchProductBySlug(slug, signal = null) {
+export async function fetchProductBySlug(slug) {
   if (!slug) throw new Error("Product slug is required.");
 
-  const response = await fetch(
-    `https://evershine-backend-1.onrender.com/api/products/slug/${encodeURIComponent(slug)}`,
-    {
-      headers: { Accept: "*/*" },
-      signal: signal || undefined,
+  const cacheKey = `product_slug_${slug}`;
+  const cached = getCachedValue(cacheKey);
+  if (cached) return cached;
+
+  return fetchWithCache(cacheKey, async () => {
+    const response = await fetch(
+      `https://evershine-backend-1.onrender.com/api/products/slug/${encodeURIComponent(slug)}`,
+      {
+        headers: { Accept: "*/*" },
+      }
+    );
+
+    if (response.ok) {
+      return response.json();
     }
-  );
 
-  if (response.ok) {
-    const data = await response.json();
-    return data;
-  }
+    if (response.status === 404) {
+      throw new Error("Product not found.");
+    }
 
-  if (response.status === 404) {
-    throw new Error("Product not found.");
-  }
-
-  throw new Error("Unable to load product. Please try again.");
+    throw new Error("Unable to load product. Please try again.");
+  });
 }

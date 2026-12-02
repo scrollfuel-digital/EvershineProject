@@ -13,9 +13,12 @@ import {
   ShoppingBag,
   Info,
   ArrowLeft,
+  CheckCircle2,
+  X,
 } from "lucide-react";
 import { useCart } from "../../hooks/useCart";
 import { useAuth } from "../../hooks/useAuth";
+import { formatOrderDate } from "../../services/orderService";
 
 export default function CartPage() {
   const { isAuthenticated } = useAuth();
@@ -35,6 +38,10 @@ export default function CartPage() {
     selectAll,
     deselectAll,
     sendWhatsAppEnquiry,
+    placingOrder,
+    lastOrder,
+    placeOrder,
+    clearLastOrder,
     maxLimit,
   } = useCart();
 
@@ -91,17 +98,70 @@ export default function CartPage() {
           </div>
 
           {cartItems.length > 0 && (
-            <button
-              type="button"
-              onClick={sendWhatsAppEnquiry}
-              disabled={selectedCount === 0}
-              className="py-3 px-6 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white disabled:text-slate-400 font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
-            >
-              <Send className="w-4 h-4" />
-              <span>Enquire on WhatsApp ({selectedCount})</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={placeOrder}
+                disabled={selectedCount === 0 || placingOrder}
+                className="py-3 px-6 bg-[#004060] hover:bg-[#002f47] disabled:bg-slate-200 text-white disabled:text-slate-400 font-semibold text-sm sm:text-base rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+              >
+                {placingOrder ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Placing Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Place Order ({selectedCount})</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={sendWhatsAppEnquiry}
+                disabled={selectedCount === 0}
+                className="py-3 px-6 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white disabled:text-slate-400 font-semibold text-sm sm:text-base rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <Send className="w-4 h-4" />
+                <span>Enquire on WhatsApp ({selectedCount})</span>
+              </button>
+            </div>
           )}
         </div>
+
+        {/* Order Confirmation Banner */}
+        {lastOrder && (
+          <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-950 space-y-2 text-sm sm:text-base">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 font-bold text-emerald-800 text-lg">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>Order Placed Successfully</span>
+              </div>
+              <button
+                type="button"
+                onClick={clearLastOrder}
+                className="text-emerald-700 hover:text-emerald-900 p-1 cursor-pointer"
+                aria-label="Dismiss order confirmation"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm sm:text-base">
+              <p><span className="font-semibold">Order ID:</span> <span className="font-mono break-all">{lastOrder.orderId}</span></p>
+              <p><span className="font-semibold">Customer:</span> {lastOrder.customerName} ({lastOrder.phone})</p>
+              <p><span className="font-semibold">Products:</span> {Array.isArray(lastOrder.productIds) ? lastOrder.productIds.length : 1} item(s)</p>
+              <p><span className="font-semibold">Created At:</span> {formatOrderDate(lastOrder.createdAt)}</p>
+            </div>
+            <Link
+              to="/profile?tab=orders"
+              className="inline-flex items-center font-semibold text-emerald-800 hover:underline pt-1"
+            >
+              View My Orders →
+            </Link>
+          </div>
+        )}
 
         {/* Limit Warning */}
         {isAtLimit && (

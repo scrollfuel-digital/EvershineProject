@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Headphones, User, LogOut, X, Loader2 } from "lucide-react";
+import { ChevronDown, Headphones, User, LogOut, ShoppingBag } from "lucide-react";
 import evershineLogo from "../../assets/evershine png.png";
 import {
     HiOutlineShoppingCart,
@@ -13,7 +13,6 @@ import { useDataProcess } from "../../services/dataProccess";
 import { fetchActiveProducts } from "../../services/productService";
 import { useAuth } from "../../hooks/useAuth";
 import { useCart } from "../../hooks/useCart";
-import { getUserInfo } from "../../services/authService";
 
 function CategoryNavItem({
     category,
@@ -207,36 +206,13 @@ export default function Navbar() {
     const [openMenu, setOpenMenu] = useState(null);
     const [isHover, setIsHover] = useState(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
-    const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
-    const [userInfo, setUserInfo] = useState(null);
-    const [infoLoading, setInfoLoading] = useState(false);
-    const [infoError, setInfoError] = useState(null);
     const closeTimeout = useRef(null);
     const location = useLocation();
 
     const userInitial = user?.username ? user.username.charAt(0).toUpperCase() : "U";
 
-    const handleViewInfo = async () => {
-        setIsProfileOpen(false);
-        setIsInfoModalOpen(true);
-        if (!userInfo) {
-            setInfoLoading(true);
-            setInfoError(null);
-            try {
-                const data = await getUserInfo();
-                setUserInfo(data);
-            } catch {
-                setInfoError("Unable to fetch user information at this time.");
-            } finally {
-                setInfoLoading(false);
-            }
-        }
-    };
-
     const handleLogout = () => {
         setIsProfileOpen(false);
-        setIsInfoModalOpen(false);
-        setUserInfo(null);
         logout();
     };
 
@@ -254,7 +230,6 @@ export default function Navbar() {
         setIsHover(null);
         setIsMobileOpen(false);
         setIsProfileOpen(false);
-        setIsInfoModalOpen(false);
     }, [location.pathname, location.search]);
 
     const handleHover = (menuId) => {
@@ -490,14 +465,22 @@ export default function Navbar() {
                                             onClick={() => setIsProfileOpen(false)}
                                         />
                                         <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-[popIn_0.15s_ease-out]">
-                                            <button
-                                                type="button"
-                                                onClick={handleViewInfo}
-                                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-primary transition-colors text-left cursor-pointer"
+                                            <Link
+                                                to="/profile"
+                                                onClick={() => setIsProfileOpen(false)}
+                                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-neutral-900 hover:bg-slate-50 hover:text-[#c4a574] transition-colors text-left cursor-pointer"
                                             >
-                                                <User className="w-4 h-4 text-slate-500" />
-                                                <span>View Info</span>
-                                            </button>
+                                                <User className="w-4 h-4 text-neutral-600" />
+                                                <span>My Profile</span>
+                                            </Link>
+                                            <Link
+                                                to="/profile?tab=orders"
+                                                onClick={() => setIsProfileOpen(false)}
+                                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-neutral-900 hover:bg-slate-50 hover:text-[#c4a574] transition-colors text-left cursor-pointer"
+                                            >
+                                                <ShoppingBag className="w-4 h-4 text-neutral-600" />
+                                                <span>My Orders</span>
+                                            </Link>
                                             <div className="border-t border-slate-100 my-1" />
                                             <button
                                                 type="button"
@@ -679,17 +662,22 @@ export default function Navbar() {
                                         Admin Panel
                                     </Link>
                                 )}
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setIsMobileOpen(false);
-                                        handleViewInfo();
-                                    }}
-                                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition-colors cursor-pointer"
+                                <Link
+                                    to="/profile"
+                                    onClick={() => setIsMobileOpen(false)}
+                                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-100 text-neutral-900 text-sm font-semibold hover:text-[#c4a574] transition-colors cursor-pointer"
                                 >
                                     <User className="w-4 h-4" />
-                                    <span>View Info</span>
-                                </button>
+                                    <span>My Profile</span>
+                                </Link>
+                                <Link
+                                    to="/profile?tab=orders"
+                                    onClick={() => setIsMobileOpen(false)}
+                                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-100 text-neutral-900 text-sm font-semibold hover:text-[#c4a574] transition-colors cursor-pointer"
+                                >
+                                    <ShoppingBag className="w-4 h-4" />
+                                    <span>My Orders</span>
+                                </Link>
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -725,92 +713,6 @@ export default function Navbar() {
                     </div>
                 </div>
             </div>
-
-            {/* USER INFORMATION MODAL */}
-            {isInfoModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs select-none">
-                    <div
-                        className="fixed inset-0"
-                        onClick={() => setIsInfoModalOpen(false)}
-                    />
-                    <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-10 animate-[popIn_0.2s_ease-out]">
-                        {/* Modal Header */}
-                        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-primary text-white font-bold flex items-center justify-center text-base uppercase shrink-0">
-                                    {userInitial}
-                                </div>
-                                <div>
-                                    <h3 className="text-lg font-bold text-slate-900 leading-tight">User Information</h3>
-                                    <p className="text-xs text-slate-500">Account Details</p>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setIsInfoModalOpen(false)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                                aria-label="Close"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-
-                        {/* Modal Body */}
-                        <div className="py-4">
-                            {infoLoading ? (
-                                <div className="py-8 flex flex-col items-center justify-center text-slate-500 gap-2">
-                                    <Loader2 className="w-7 h-7 animate-spin text-primary" />
-                                    <span className="text-sm">Loading user info...</span>
-                                </div>
-                            ) : infoError ? (
-                                <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm text-center">
-                                    <p>{infoError}</p>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setUserInfo(null);
-                                            handleViewInfo();
-                                        }}
-                                        className="mt-2 text-xs font-semibold text-rose-800 underline cursor-pointer"
-                                    >
-                                        Try again
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="space-y-3 text-sm">
-                                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                        <span className="text-xs text-slate-500 font-medium block">Full Name</span>
-                                        <span className="text-[15px] font-semibold text-slate-800">{userInfo?.name || "N/A"}</span>
-                                    </div>
-                                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                        <span className="text-xs text-slate-500 font-medium block">Email (Username)</span>
-                                        <span className="text-[15px] font-semibold text-slate-800 break-all">{userInfo?.username || user?.username || "N/A"}</span>
-                                    </div>
-                                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                        <span className="text-xs text-slate-500 font-medium block">Phone Number</span>
-                                        <span className="text-[15px] font-semibold text-slate-800">{userInfo?.phoneNo || "N/A"}</span>
-                                    </div>
-                                    <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                                        <span className="text-xs text-slate-500 font-medium block">Address</span>
-                                        <span className="text-[15px] font-semibold text-slate-800 leading-snug">{userInfo?.address || "N/A"}</span>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Modal Footer */}
-                        <div className="pt-3 border-t border-slate-100 flex justify-end">
-                            <button
-                                type="button"
-                                onClick={() => setIsInfoModalOpen(false)}
-                                className="py-2 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </header>
     );
 }

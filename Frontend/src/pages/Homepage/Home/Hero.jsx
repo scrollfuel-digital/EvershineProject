@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
 import CrimpingSheetBanner from "../../../assets/banner/crimping-profile-sheet-16x9-v3.png";
@@ -36,7 +36,7 @@ const Hero = () => {
   const maxIndex = banners.length - (isMobile ? 1 : 2);
   const safeCurrent = Math.min(current, maxIndex);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateWidth = () => {
       if (containerRef.current) {
         setContainerWidth(containerRef.current.clientWidth);
@@ -106,5 +106,3 @@ const Hero = () => {
 };
 
 export default Hero;
-
-

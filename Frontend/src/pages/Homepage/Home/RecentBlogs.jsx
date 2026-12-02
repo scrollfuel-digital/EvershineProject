@@ -2,6 +2,11 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import BlogCard from "../../../components/ui/BlogCard";
+import {
+  fetchBlogsPage,
+  formatBlogDate,
+  getCachedBlogsPage,
+} from "../../../services/blogService";
 
 const DUMMY_BLOGS = [
   {
@@ -30,50 +35,43 @@ const DUMMY_BLOGS = [
   },
 ];
 
-let cachedRecentBlogs = null;
+function formatRecentBlogs(content) {
+  if (!Array.isArray(content) || content.length === 0) return null;
+  return content.map((b, idx) => ({
+    id: b.slug || idx,
+    image: b.imageUrl,
+    title: b.title,
+    category: "MSME",
+    date: formatBlogDate(b.createdAt) || "Recent",
+    href: `/blogs/${b.slug}`,
+  }));
+}
 
 export default function RecentBlogs() {
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-  const [blogsList, setBlogsList] = useState(() => cachedRecentBlogs || DUMMY_BLOGS);
+  const [blogsList, setBlogsList] = useState(() => {
+    const cached = getCachedBlogsPage(0, 3, "createdAt", "desc");
+    return formatRecentBlogs(cached?.content) || DUMMY_BLOGS;
+  });
 
   useEffect(() => {
-    if (cachedRecentBlogs) return;
+    if (getCachedBlogsPage(0, 3, "createdAt", "desc")) return;
 
     let isMounted = true;
-    async function fetchRecentBlogs() {
+    async function loadRecentBlogs() {
       try {
-        const res = await fetch(
-          "https://evershine-backend-1.onrender.com/api/blogs?pageNo=0&size=3&sortBy=createdAt&sortDir=desc",
-          { headers: { accept: "*/*" } }
-        );
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && Array.isArray(data.content) && data.content.length > 0) {
-            const formatted = data.content.map((b, idx) => ({
-              id: b.slug || idx,
-              image: b.imageUrl,
-              title: b.title,
-              category: "MSME",
-              date: b.createdAt
-                ? new Date(b.createdAt).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })
-                : "Recent",
-              href: `/blogs/${b.slug}`,
-            }));
-            cachedRecentBlogs = formatted;
-            setBlogsList(formatted);
-          }
+        const data = await fetchBlogsPage({ pageNo: 0, size: 3, sortBy: "createdAt", sortDir: "desc" });
+        const formatted = formatRecentBlogs(data?.content);
+        if (isMounted && formatted) {
+          setBlogsList(formatted);
         }
       } catch {
         // Fallback to DUMMY_BLOGS
       }
     }
-    fetchRecentBlogs();
+    loadRecentBlogs();
     return () => {
       isMounted = false;
     };

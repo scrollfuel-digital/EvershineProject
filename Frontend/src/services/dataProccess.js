@@ -1,8 +1,8 @@
 // src/services/dataProccess.js
 // Centralized data processing service and React hook for Evershine products, filters, and admin dashboard metrics.
 // Accessible by both Public Website modules (Product pages, navigation) and Admin Panel modules.
-import axios from "axios";
 import { useState, useEffect, useCallback } from "react";
+import { fetchRawFilters } from "./filterService";
 
 export const FILTERS_API_URL = "https://evershine-backend-1.onrender.com/api/filters";
 export const ACTIVE_PRODUCTS_API_URL = "https://evershine-backend-1.onrender.com/api/products/status/active";
@@ -139,11 +139,7 @@ export async function dataProccess(forceRefresh = false) {
 
   pendingFetchPromise = (async () => {
     try {
-      const response = await axios.get(FILTERS_API_URL, {
-        headers: { Accept: "application/json" },
-      });
-
-      const data = response.data;
+      const data = await fetchRawFilters(forceRefresh);
       cachedProcessedData = processFilterData(data);
       return cachedProcessedData;
     } catch (err) {

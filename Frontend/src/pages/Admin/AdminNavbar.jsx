@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import evershineLogo from "../../assets/evershine png.png";
-import { HiOutlineSearch, HiOutlineChevronDown } from "react-icons/hi";
+import { HiOutlineSearch } from "react-icons/hi";
+import { User, LogOut, ExternalLink } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function AdminNavbar({
@@ -64,29 +65,17 @@ export default function AdminNavbar({
 
         {/* RIGHT — USER PROFILE & MOBILE SIDEBAR TOGGLE */}
         <div className="flex items-center gap-3 shrink-0">
-          {/* USER PROFILE (Admin UI-only) */}
+          {/* USER PROFILE */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setIsProfileOpen((prev) => !prev)}
-              className="flex items-center gap-2 p-1 sm:px-3 sm:py-1.5 rounded-xl border border-[#c4a574]/40 hover:border-[#c4a574] bg-white/80 hover:bg-white transition-all text-neutral-900 focus:outline-none cursor-pointer"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-neutral-900 text-white font-black text-sm sm:text-base flex items-center justify-center hover:bg-[#c4a574] transition-colors active:scale-95 focus:outline-none cursor-pointer uppercase shrink-0"
               aria-expanded={isProfileOpen}
-              aria-label="User profile menu"
+              aria-label="Account Profile"
+              title="Account Profile"
             >
-              <div className="w-8 h-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-bold text-xs uppercase">
-                {userInitial}
-              </div>
-              <div className="hidden sm:flex flex-col text-left">
-                <span className="text-xs font-semibold text-neutral-900 leading-tight">Admin User</span>
-                <span className="text-[10px] text-neutral-600 leading-tight truncate max-w-[120px]">
-                  {user?.username || "Admin"}
-                </span>
-              </div>
-              <HiOutlineChevronDown
-                className={`w-3.5 h-3.5 text-neutral-600 transition-transform duration-200 ${
-                  isProfileOpen ? "rotate-180 text-[#c4a574]" : ""
-                }`}
-              />
+              {userInitial}
             </button>
 
             {/* Dropdown Menu */}
@@ -97,46 +86,32 @@ export default function AdminNavbar({
                   onClick={() => setIsProfileOpen(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-[popIn_0.15s_ease-out]">
-                  <div className="px-4 py-2.5 border-b border-slate-100">
-                    <p className="text-xs font-semibold text-slate-900">Administrator</p>
-                    <p className="text-[11px] text-slate-500 truncate">{user?.username || "admin@evershine.com"}</p>
-                  </div>
-
-                  <div className="py-1">
-                    <button
-                      type="button"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 transition-colors"
-                    >
-                      Profile Settings
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 transition-colors"
-                    >
-                      Account Preferences
-                    </button>
-                    <Link
-                      to="/"
-                      onClick={() => setIsProfileOpen(false)}
-                      className="flex items-center justify-between px-4 py-2 text-xs text-neutral-900 hover:text-[#c4a574] hover:bg-slate-50 transition-colors"
-                    >
-                      <span>View Live Site</span>
-                      <span className="text-[10px] text-slate-400">Exit</span>
-                    </Link>
-                  </div>
-
-                  <div className="pt-1 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="w-full text-left px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-[popIn_0.15s_ease-out]">
+                  <Link
+                    to="/profile"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-neutral-900 hover:bg-slate-50 hover:text-[#c4a574] transition-colors"
+                  >
+                    <User className="w-4 h-4 text-neutral-600" />
+                    <span>My Profile</span>
+                  </Link>
+                  <Link
+                    to="/"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-neutral-900 hover:bg-slate-50 hover:text-[#c4a574] transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4 text-neutral-600" />
+                    <span>View Live Site</span>
+                  </Link>
+                  <div className="border-t border-slate-100 my-1" />
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 text-rose-500" />
+                    <span>Logout</span>
+                  </button>
                 </div>
               </>
             )}

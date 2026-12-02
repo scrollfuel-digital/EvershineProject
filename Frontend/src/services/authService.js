@@ -1,6 +1,12 @@
 // src/services/authService.js
 // Centralized authentication service for Evershine Prefab Solutions
 import axios from "axios";
+import {
+  fetchWithCache,
+  getCachedValue,
+  invalidateCachedValue,
+  setCachedValue,
+} from "../lib/cache";
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "https://evershine-backend-1.onrender.com";
@@ -54,7 +60,22 @@ export function setStoredUser(user) {
   }
 }
 
+const USER_INFO_CACHE_KEY = "user_info";
+
+export function getCachedUserInfo() {
+  return getCachedValue(USER_INFO_CACHE_KEY);
+}
+
+export function setCachedUserInfo(info) {
+  if (info) {
+    setCachedValue(USER_INFO_CACHE_KEY, info);
+  } else {
+    invalidateCachedValue(USER_INFO_CACHE_KEY);
+  }
+}
+
 export function clearStoredAuth() {
+  invalidateCachedValue(USER_INFO_CACHE_KEY);
   try {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -230,14 +251,22 @@ export async function resetPassword({ token, newPassword }) {
  * GET /api/user/info
  * @returns {Promise<{ name: string, username: string, phoneNo: string, address: string }>}
  */
-export async function getUserInfo() {
+export async function getUserInfo(force = false) {
   const token = getStoredToken();
-  const response = await axios.get(`${API_BASE_URL}/api/user/info`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
+  if (!token) return null;
+
+  return fetchWithCache(
+    USER_INFO_CACHE_KEY,
+    async () => {
+      const res = await axios.get(`${API_BASE_URL}/api/user/info`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+        timeout: 15000,
+      });
+      return res.data;
     },
-    timeout: 15000,
-  });
-  return response.data;
+    { force }
+  );
 }

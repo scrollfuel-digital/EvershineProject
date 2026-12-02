@@ -6,12 +6,15 @@ import {
   Package,
   Mail,
   BookOpen,
+  ShoppingBag,
   ChevronRight,
   Layers
 } from "lucide-react";
 import { ADMIN_NAV_CONFIG } from "./adminNavConfig";
 import ProductAdminView from "./products/ProductAdminView";
 import BlogAdminView from "./blogs/BlogAdminView";
+import UserAdminView from "./users/UserAdminView";
+import OrderAdminView from "./orders/OrderAdminView";
 
 // Section icon resolver
 function getSectionIcon(iconName, className = "w-5 h-5") {
@@ -24,6 +27,8 @@ function getSectionIcon(iconName, className = "w-5 h-5") {
       return <Mail className={className} />;
     case "BookOpen":
       return <BookOpen className={className} />;
+    case "ShoppingBag":
+      return <ShoppingBag className={className} />;
     default:
       return <Layers className={className} />;
   }
@@ -56,6 +61,14 @@ export default function AdminContent() {
 
   if (activeSection.id === "blogs") {
     return <BlogAdminView />;
+  }
+
+  if (activeSection.id === "users") {
+    return <UserAdminView />;
+  }
+
+  if (activeSection.id === "orders") {
+    return <OrderAdminView />;
   }
 
   // Placeholder for other admin sections (Users, Contacts, Blogs)

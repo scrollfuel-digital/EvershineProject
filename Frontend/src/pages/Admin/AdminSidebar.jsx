@@ -6,6 +6,7 @@ import {
   Package,
   Mail,
   BookOpen,
+  ShoppingBag,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -25,6 +26,8 @@ function renderSectionIcon(iconName, className = "w-5 h-5") {
       return <Mail className={className} />;
     case "BookOpen":
       return <BookOpen className={className} />;
+    case "ShoppingBag":
+      return <ShoppingBag className={className} />;
     default:
       return <Layers className={className} />;
   }
