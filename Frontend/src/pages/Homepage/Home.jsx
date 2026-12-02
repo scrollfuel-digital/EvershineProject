@@ -5,7 +5,7 @@ import ScrollReveal from "../../components/ui/ScrollReveal";
 import Hero from "./Home/Hero";
 import BrandShowcase from "./Home/BrandShowcase";
 import CategoryProducts from "./Home/CategoryProducts";
-import RecentBlogs from "./Home/RecentBlogs";
+// import RecentBlogs from "./Home/RecentBlogs";
 import FromOurCustomers from "./Home/FromOurCustomers";
 
 const Home = () => {
@@ -28,9 +28,9 @@ const Home = () => {
       </ScrollReveal>
 
       {/* 4. Recent Blogs Showcase */}
-      <ScrollReveal duration={1200} distance={40}>
+      {/* <ScrollReveal duration={1200} distance={40}>
         <RecentBlogs />
-      </ScrollReveal>
+      </ScrollReveal> */}
 
       {/* 5. Customer Video Spotlight & Verified Testimonials */}
       <ScrollReveal duration={1200} distance={40}>

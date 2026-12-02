@@ -220,7 +220,7 @@ export default function Navbar() {
     const mainNavLinks = [
         { href: "/about", label: "About Us" },
         { href: "/products", label: "Products" },
-        { href: "/blogs", label: "Blog" },
+        // { href: "/blogs", label: "Blog" },
         { href: "/contact", label: "Contact & FAQs" },
     ];
 
