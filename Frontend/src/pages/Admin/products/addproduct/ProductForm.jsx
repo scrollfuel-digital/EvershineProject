@@ -896,6 +896,7 @@ export default function ProductForm({
 
           {currentStep < 5 ? (
             <button
+              key="next-step-btn"
               type="button"
               onClick={handleNextStep}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#004060] hover:bg-[#003350] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
@@ -905,7 +906,9 @@ export default function ProductForm({
             </button>
           ) : (
             <button
-              type="submit"
+              key="submit-form-btn"
+              type="button"
+              onClick={handleSubmit}
               disabled={isSubmitting}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#004060] hover:bg-[#003350] text-white text-sm font-semibold shadow-xs disabled:opacity-60 transition cursor-pointer"
             >

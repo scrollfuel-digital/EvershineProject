@@ -35,6 +35,45 @@ export function invalidateOrdersCache() {
   invalidateCachedPrefix(ADMIN_ORDERS_PREFIX);
 }
 
+/**
+ * Build an O(1) lookup Map from a list of products (active or light products).
+ * @param {Array} products
+ * @returns {Map<string, Object>}
+ */
+export function buildProductLookupMap(products = []) {
+  const map = new Map();
+  if (!Array.isArray(products)) return map;
+  for (const p of products) {
+    const id = p?.id || p?._id;
+    if (id) map.set(String(id), p);
+  }
+  return map;
+}
+
+/**
+ * Match an order's productIds against the product lookup Map.
+ * @param {string[]} productIds
+ * @param {Map<string, Object>} productMap
+ * @returns {Array<{ id: string, title: string, slug: string, imageUrl: string, matched: boolean }>}
+ */
+export function getMatchedProductsByIds(productIds = [], productMap) {
+  if (!Array.isArray(productIds) || productIds.length === 0) return [];
+  return productIds.map((rawId) => {
+    const id = String(rawId || "");
+    const p = productMap?.get(id);
+    if (!p) {
+      return { id, title: `Product (${id.slice(0, 8)}...)`, slug: "", imageUrl: "", matched: false };
+    }
+    return {
+      id,
+      title: p.title || p.productName || p.name || "Product",
+      slug: p.slug || "",
+      imageUrl: p.imageUrl || p.image || (Array.isArray(p.images) ? p.images[0] : "") || "",
+      matched: true,
+    };
+  });
+}
+
 export function removeOrderFromAdminCache(currentPage = 0, updatedPageData = null) {
   if (updatedPageData) {
     setCachedValue(adminOrdersKey(currentPage), updatedPageData);

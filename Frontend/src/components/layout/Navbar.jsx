@@ -190,7 +190,11 @@ export default function Navbar() {
 
     const { categories = [], categoryTypesMap, categoryVariantsMap, nameMap } = useDataProcess();
 
+    const location = useLocation();
+    const isAdminRoute = location.pathname.startsWith("/admin");
+
     useEffect(() => {
+        if (isAdminRoute) return;
         let isMounted = true;
         fetchActiveProducts().then((data) => {
             if (isMounted && Array.isArray(data)) {
@@ -200,14 +204,13 @@ export default function Navbar() {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [isAdminRoute]);
 
     // Sub-navbar dropdown and mobile states
     const [openMenu, setOpenMenu] = useState(null);
     const [isHover, setIsHover] = useState(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const closeTimeout = useRef(null);
-    const location = useLocation();
 
     const userInitial = user?.username ? user.username.charAt(0).toUpperCase() : "U";
 

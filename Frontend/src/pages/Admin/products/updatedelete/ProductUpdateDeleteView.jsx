@@ -2,8 +2,8 @@
 // Dedicated clean view for updating and deleting existing products in the catalogue.
 import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, Trash2, AlertCircle, Info, FileEdit, Package } from "lucide-react";
-import { getProductById } from "../../../../services/productService";
+import { ArrowLeft, Trash2, AlertCircle, Info, FileEdit, Package, Loader2 } from "lucide-react";
+import { getProductById, deleteProductById } from "../../../../services/productService";
 import ProductCatalogueGrid from "../ProductCatalogueGrid";
 import ProductForm from "../addproduct";
 
@@ -14,7 +14,8 @@ export default function ProductUpdateDeleteView() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [loadingProductId, setLoadingProductId] = useState(null);
   const [fetchError, setFetchError] = useState(null);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [removedProductId, setRemovedProductId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [deleteModal, setDeleteModal] = useState({ open: false, product: null, message: null });
 
   const activeFetchIdRef = useRef(null);
@@ -103,7 +104,6 @@ export default function ProductUpdateDeleteView() {
             isEditMode={true}
             onCancel={handleExitEditor}
             onSuccess={() => {
-              setRefreshKey((k) => k + 1);
               setTimeout(handleExitEditor, 800);
             }}
           />
@@ -111,16 +111,16 @@ export default function ProductUpdateDeleteView() {
       ) : (
         /* VIEW MODE 2: Product Catalogue with Update & Delete Buttons */
         <ProductCatalogueGrid
-          key={refreshKey}
           title="Update & Delete Products"
           showAdminActions={true}
+          removedProductId={removedProductId}
           loadingId={loadingProductId}
           onUpdateProduct={(id) => {
             activeFetchIdRef.current = id;
             setSearchParams({ edit: id }, { replace: true });
           }}
           onDeleteProduct={(id, summary) => {
-            setDeleteModal({ open: true, product: summary, message: null });
+            setDeleteModal({ open: true, product: { ...summary, id: summary?.id || id }, message: null });
           }}
         />
       )}
@@ -170,28 +170,41 @@ export default function ProductUpdateDeleteView() {
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
+                disabled={deleting}
                 onClick={() => setDeleteModal({ open: false, product: null, message: null })}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setDeleteModal((p) => ({
-                    ...p,
-                    message: "Product soft delete will be activated with backend API.",
-                  }))
-                }
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer"
+                disabled={deleting}
+                onClick={async () => {
+                  const targetId = deleteModal.product?.id || deleteModal.product?._id;
+                  if (!targetId || deleting) return;
+                  try {
+                    setDeleting(true);
+                    await deleteProductById(targetId);
+                    setRemovedProductId(targetId);
+                    setDeleteModal({ open: false, product: null, message: null });
+                  } catch (err) {
+                    setDeleteModal((p) => ({
+                      ...p,
+                      message: err.response?.data?.message || err.message || "Failed to delete product.",
+                    }));
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Confirm Delete</span>
+                {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                <span>{deleting ? "Deleting..." : "Confirm Delete"}</span>
               </button>
             </div>
 
             {deleteModal.message && (
-              <p className="text-[11px] text-center text-slate-500 italic">{deleteModal.message}</p>
+              <p className="text-xs text-center text-rose-600 font-medium">{deleteModal.message}</p>
             )}
           </div>
         </div>

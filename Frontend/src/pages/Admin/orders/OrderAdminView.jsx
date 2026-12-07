@@ -1,5 +1,5 @@
 // src/pages/Admin/orders/OrderAdminView.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ShoppingBag,
@@ -9,19 +9,17 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Phone,
-  User,
-  Calendar,
-  Package,
 } from "lucide-react";
 import {
   fetchAdminOrders,
   deleteAdminOrder,
   getCachedAdminOrdersPage,
   removeOrderFromAdminCache,
-  formatOrderDate,
+  buildProductLookupMap,
 } from "../../../services/orderService";
+import { fetchLightProducts } from "../../../services/productService";
 import BlogPagination from "../../../components/ui/BlogPagination";
+import OrderCard from "../../../components/orders/OrderCard";
 
 export default function OrderAdminView() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,6 +33,19 @@ export default function OrderAdminView() {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [lightProducts, setLightProducts] = useState([]);
+
+  const productMap = useMemo(() => buildProductLookupMap(lightProducts), [lightProducts]);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchLightProducts().then((list) => {
+      if (isMounted && Array.isArray(list)) setLightProducts(list);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const next = new URLSearchParams();
@@ -208,51 +219,12 @@ export default function OrderAdminView() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => (
-            <div
+            <OrderCard
               key={order.orderId}
-              className="bg-white rounded-2xl border border-[#c4a574]/35 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-            >
-              <div className="space-y-2.5 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="text-sm font-semibold text-slate-500">Order ID:</span>
-                  <span className="text-base font-bold font-mono text-neutral-900 break-all">
-                    {order.orderId}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm sm:text-base text-slate-700">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <User className="w-4 h-4 text-[#c4a574] shrink-0" />
-                    <span className="font-semibold text-neutral-900 truncate">
-                      {order.customerName || "N/A"}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-[#c4a574] shrink-0" />
-                    <span>{order.phone || "N/A"}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#c4a574] shrink-0" />
-                    <span>
-                      {Array.isArray(order.productIds) ? order.productIds.length : 0} product(s)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#c4a574] shrink-0" />
-                    <span>{formatOrderDate(order.createdAt)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(order)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm sm:text-base font-semibold transition-colors cursor-pointer shrink-0 self-start lg:self-center"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>Delete</span>
-              </button>
-            </div>
+              order={order}
+              productMap={productMap}
+              onDelete={setDeleteTarget}
+            />
           ))}
         </div>
       )}

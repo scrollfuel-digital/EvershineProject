@@ -1,5 +1,5 @@
 // src/pages/Profile/ProfilePage.jsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   User,
@@ -31,8 +31,10 @@ import {
 import {
   fetchMyOrders,
   getCachedMyOrdersPage,
-  formatOrderDate,
+  buildProductLookupMap,
 } from "../../services/orderService";
+import { fetchActiveProducts } from "../../services/productService";
+import OrderCard from "../../components/orders/OrderCard";
 
 export default function ProfilePage() {
   const { isAuthenticated, isAdmin, user, logout } = useAuth();
@@ -57,6 +59,9 @@ export default function ProfilePage() {
     () => urlTab === "orders" && !getCachedMyOrdersPage(0)
   );
   const [ordersError, setOrdersError] = useState(null);
+  const [products, setProducts] = useState([]);
+
+  const productMap = useMemo(() => buildProductLookupMap(products), [products]);
 
   const [name, setName] = useState(cached?.name || "");
   const [phoneNum, setPhoneNum] = useState(cached?.phoneNo || cached?.phoneNum || "");
@@ -97,6 +102,17 @@ export default function ProfilePage() {
   useEffect(() => {
     setActiveTab(urlTab === "orders" || urlTab === "settings" ? urlTab : "profile");
   }, [urlTab]);
+
+  useEffect(() => {
+    if (!isAuthenticated || activeTab !== "orders") return;
+    let isMounted = true;
+    fetchActiveProducts().then((list) => {
+      if (isMounted && Array.isArray(list)) setProducts(list);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated, activeTab]);
 
   useEffect(() => {
     if (!isAuthenticated || activeTab !== "orders") return;
@@ -439,39 +455,7 @@ export default function ProfilePage() {
               ) : (
                 <div className="space-y-4">
                   {ordersData.content.map((order) => (
-                    <div
-                      key={order.orderId}
-                      className="bg-white rounded-2xl border border-[#c4a574]/35 p-5 sm:p-6 space-y-3"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                        <div className="min-w-0">
-                          <span className="text-sm font-medium text-slate-500 block">Order ID</span>
-                          <span className="text-base font-bold font-mono text-neutral-900 break-all">
-                            {order.orderId}
-                          </span>
-                        </div>
-                        <span className="text-sm sm:text-base font-medium text-slate-600 shrink-0">
-                          {formatOrderDate(order.createdAt)}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-base">
-                        <div>
-                          <span className="text-sm font-medium text-slate-500 block">Customer</span>
-                          <span className="font-semibold text-neutral-900">{order.customerName || "N/A"}</span>
-                        </div>
-                        <div>
-                          <span className="text-sm font-medium text-slate-500 block">Phone</span>
-                          <span className="font-semibold text-neutral-900">{order.phone || "N/A"}</span>
-                        </div>
-                        <div>
-                          <span className="text-sm font-medium text-slate-500 block">Products</span>
-                          <span className="font-semibold text-neutral-900">
-                            {Array.isArray(order.productIds) ? order.productIds.length : 0} item(s)
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+                    <OrderCard key={order.orderId} order={order} productMap={productMap} />
                   ))}
 
                   {/* Page-wise Pagination */}

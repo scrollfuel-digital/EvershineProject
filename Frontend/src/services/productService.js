@@ -6,6 +6,7 @@ import {
   getCachedValue,
   invalidateCachedPrefix,
   invalidateCachedValue,
+  setCachedValue,
 } from "../lib/cache";
 
 export const PRODUCTS_API_URL = "https://evershine-backend-1.onrender.com/api/products";
@@ -16,12 +17,44 @@ const ACTIVE_PRODUCTS_KEY = "products_active";
 const LIGHT_PRODUCTS_KEY = "products_light";
 const ALL_PRODUCTS_KEY = "products_all";
 
-function invalidateAllProductCaches() {
+function invalidatePublicProductCaches() {
   invalidateCachedValue(ACTIVE_PRODUCTS_KEY);
-  invalidateCachedValue(LIGHT_PRODUCTS_KEY);
   invalidateCachedValue(ALL_PRODUCTS_KEY);
   invalidateCachedPrefix("product_id_");
   invalidateCachedPrefix("product_slug_");
+}
+
+function toLightProductEntry(product, fallback = {}) {
+  if (!product && !fallback) return null;
+  const src = { ...fallback, ...(product || {}) };
+  return {
+    ...src,
+    id: src.id || src._id,
+  };
+}
+
+export function upsertLightProductInCache(product, fallback = {}) {
+  const cached = getCachedValue(LIGHT_PRODUCTS_KEY);
+  if (!Array.isArray(cached)) return;
+  const entry = toLightProductEntry(product, fallback);
+  if (!entry?.id) return;
+  const idx = cached.findIndex((p) => (p.id || p._id) === entry.id);
+  const next = idx >= 0
+    ? cached.map((p, i) => (i === idx ? { ...p, ...entry } : p))
+    : [entry, ...cached];
+  setCachedValue(LIGHT_PRODUCTS_KEY, next);
+}
+
+export function removeLightProductFromCache(id) {
+  if (!id) return;
+  const cached = getCachedValue(LIGHT_PRODUCTS_KEY);
+  if (Array.isArray(cached)) {
+    setCachedValue(
+      LIGHT_PRODUCTS_KEY,
+      cached.filter((p) => (p.id || p._id) !== id)
+    );
+  }
+  invalidatePublicProductCaches();
 }
 
 /**
@@ -128,7 +161,8 @@ export async function createProduct(productDto) {
     },
   });
 
-  invalidateAllProductCaches();
+  invalidatePublicProductCaches();
+  upsertLightProductInCache(response.data, productDto);
   return response.data;
 }
 
@@ -147,7 +181,26 @@ export async function updateProduct(id, productDto) {
     },
   });
 
-  invalidateAllProductCaches();
+  invalidatePublicProductCaches();
+  upsertLightProductInCache(response.data, { ...productDto, id });
+  if (response.data) {
+    setCachedValue(`product_id_${id}`, response.data);
+  }
+  return response.data;
+}
+
+/**
+ * Delete a product by ID.
+ * DELETE https://evershine-backend-1.onrender.com/api/products/{id}
+ * Updates cached light products in-place without re-fetching all-light-products.
+ * @param {string} id - Product UUID.
+ */
+export async function deleteProductById(id) {
+  if (!id) throw new Error("Product ID is required.");
+  const response = await axios.delete(`${PRODUCTS_API_URL}/${encodeURIComponent(id)}`, {
+    headers: { Accept: "*/*" },
+  });
+  removeLightProductFromCache(id);
   return response.data;
 }
 

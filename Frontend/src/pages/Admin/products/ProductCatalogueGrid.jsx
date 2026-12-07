@@ -11,6 +11,7 @@ export default function ProductCatalogueGrid({
   description = "Browse live products, specifications, and brand associations.",
   onUpdateProduct = null,
   onDeleteProduct = null,
+  removedProductId = null,
   loadingId = null,
   showAdminActions = false,
 }) {
@@ -60,6 +61,11 @@ export default function ProductCatalogueGrid({
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
+
+  useEffect(() => {
+    if (!removedProductId) return;
+    setProducts((prev) => prev.filter((p) => (p.id || p._id) !== removedProductId));
+  }, [removedProductId]);
 
   // Reset page when any filter changes
   useEffect(() => {
